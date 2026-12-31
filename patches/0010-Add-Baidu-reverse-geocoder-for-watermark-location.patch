@@ -1,0 +1,964 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: CN MrLin <cnmrlin@users.noreply.github.com>
+Date: Sat, 12 Dec 2026 00:39:00 +0800
+Subject: [PATCH] Add Baidu reverse geocoder for watermark location
+
+Use Xiaomi's Baidu reverse_geocoding/v3 API before falling back to
+android.location.Geocoder so punch-in and AI watermark location work
+in Mainland China without requiring GMS network access.
+
+---
+diff --git a/smali/G2/f.smali b/smali/G2/f.smali
+index 0ec1190..37201b9 100644
+--- a/smali/G2/f.smali
++++ b/smali/G2/f.smali
+@@ -526,10 +526,33 @@
+ 
+     const/16 v7, 0xa
+ 
++    invoke-static/range {v3 .. v7}, LG2/g;->a(DDI)Ljava/util/List;
++
++    move-result-object v3
++
++    if-eqz v3, :china_geocoder_fallback
++
++    invoke-interface {v3}, Ljava/util/List;->isEmpty()Z
++
++    move-result v4
++
++    if-eqz v4, :china_geocoder_done
++
++    :china_geocoder_fallback
++    invoke-virtual {p1}, Landroid/location/Location;->getLatitude()D
++
++    move-result-wide v3
++
++    invoke-virtual {p1}, Landroid/location/Location;->getLongitude()D
++
++    move-result-wide v5
++
+     invoke-virtual/range {v2 .. v7}, Landroid/location/Geocoder;->getFromLocation(DDI)Ljava/util/List;
+ 
+     move-result-object v3
+ 
++    :china_geocoder_done
++
+     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+ 
+     move-result-wide v4
+diff --git a/smali_classes7/G2/g.smali b/smali_classes7/G2/g.smali
+new file mode 100644
+index 0000000..8930cd0
+--- /dev/null
++++ b/smali_classes7/G2/g.smali
+@@ -0,0 +1,872 @@
++.class public final LG2/g;
++.super Ljava/lang/Object;
++.source "g.java"
++
++
++# static fields
++.field private static final TAG:Ljava/lang/String; = "ChinaGeocoder"
++
++
++# direct methods
++.method public constructor <init>()V
++    .registers 1
++
++    .line 18
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++.method public static a(DDI)Ljava/util/List;
++    .registers 15
++    .annotation system Ldalvik/annotation/Signature;
++        value = {
++            "(DDI)",
++            "Ljava/util/List<",
++            "Landroid/location/Address;",
++            ">;"
++        }
++    .end annotation
++
++    .line 44
++    const-string v0, "ChinaGeocoder"
++
++    const-string v1, "UTF-8"
++
++    .line 46
++    const/4 v2, 0x0
++
++    :try_start_5
++    const-string v3, "\u2b28\u2b58\u2b4a\u2b50\u2b76\u2b77\u2b46\u2b73\u2b5e\u2b6c\u2b4c\u2b56\u2b75\u2b6b\u2b47\u2b58\u2b2a\u2b4e\u2b55\u2b78\u2b75\u2b56\u2b78\u2b6a\u2b6d\u2b5e\u2b6d\u2b74\u2b4e\u2b45\u2b70\u2b6d"
++
++    invoke-static {v3}, LG2/g;->dec(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v3
++
++    .line 47
++    const-string v4, "\u2b4a\u2b72\u2b77\u2b67\u2b73\u2b74\u2b6c\u2b7b\u2b5c\u2b73\u2b52\u2b45\u2b6a\u2b76\u2b29\u2b53\u2b66\u2b6f\u2b6b\u2b73\u2b48\u2b28\u2b7e\u2b27\u2b4f\u2b2f\u2b75\u2b27\u2b75\u2b46\u2b65\u2b46"
++
++    invoke-static {v4}, LG2/g;->dec(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v4
++
++    .line 48
++    invoke-static {}, Ljava/util/Locale;->getDefault()Ljava/util/Locale;
++
++    move-result-object v5
++
++    .line 49
++    const-string v6, "zh"
++
++    invoke-virtual {v5}, Ljava/util/Locale;->getLanguage()Ljava/lang/String;
++
++    move-result-object v7
++
++    invoke-virtual {v6, v7}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
++
++    move-result v6
++
++    if-eqz v6, :cond_24
++
++    const-string v6, "zh-CN"
++
++    goto :goto_26
++
++    :cond_24
++    const-string v6, "en"
++
++    .line 50
++    :goto_26
++    new-instance v7, Ljava/lang/StringBuilder;
++
++    invoke-direct {v7}, Ljava/lang/StringBuilder;-><init>()V
++
++    invoke-virtual {v7, p0, p1}, Ljava/lang/StringBuilder;->append(D)Ljava/lang/StringBuilder;
++
++    move-result-object v7
++
++    const-string v8, ","
++
++    invoke-virtual {v7, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v7
++
++    invoke-virtual {v7, p2, p3}, Ljava/lang/StringBuilder;->append(D)Ljava/lang/StringBuilder;
++
++    move-result-object v7
++
++    invoke-virtual {v7}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v7
++
++    .line 51
++    new-instance v8, Ljava/lang/StringBuilder;
++
++    invoke-direct {v8}, Ljava/lang/StringBuilder;-><init>()V
++
++    .line 52
++    const-string v9, "ak="
++
++    invoke-virtual {v8, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v9
++
++    invoke-static {v3, v1}, Ljava/net/URLEncoder;->encode(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v3
++
++    invoke-virtual {v9, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    .line 53
++    const-string v3, "&output=json"
++
++    invoke-virtual {v8, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    .line 54
++    const-string v3, "&coordtype=wgs84ll"
++
++    invoke-virtual {v8, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    .line 55
++    const-string v3, "&extensions_poi=1"
++
++    invoke-virtual {v8, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    .line 56
++    const-string v3, "&entire_poi=1"
++
++    invoke-virtual {v8, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    .line 57
++    const-string v3, "&location="
++
++    invoke-virtual {v8, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v3
++
++    invoke-static {v7, v1}, Ljava/net/URLEncoder;->encode(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v7
++
++    invoke-virtual {v3, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    .line 58
++    const-string v3, "&radius=200"
++
++    invoke-virtual {v8, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    .line 59
++    const-string v3, "&language="
++
++    invoke-virtual {v8, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v3
++
++    invoke-static {v6, v1}, Ljava/net/URLEncoder;->encode(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v6
++
++    invoke-virtual {v3, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    .line 60
++    invoke-virtual {v8}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v3
++
++    new-instance v6, Ljava/lang/StringBuilder;
++
++    invoke-direct {v6}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v7, "/reverse_geocoding/v3?"
++
++    invoke-virtual {v6, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v6
++
++    invoke-virtual {v6, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v3
++
++    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v3
++
++    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v3
++
++    .line 61
++    invoke-static {v3, v1}, Ljava/net/URLEncoder;->encode(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-static {v1}, LG2/g;->md5Hex(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v1
++
++    .line 62
++    new-instance v3, Ljava/net/URL;
++
++    invoke-virtual {v8}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v4
++
++    new-instance v6, Ljava/lang/StringBuilder;
++
++    invoke-direct {v6}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v7, "https://api.map.baidu.com/reverse_geocoding/v3?"
++
++    invoke-virtual {v6, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v6
++
++    invoke-virtual {v6, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v4
++
++    const-string v6, "&sn="
++
++    invoke-virtual {v4, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v4
++
++    invoke-virtual {v4, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v1
++
++    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-direct {v3, v1}, Ljava/net/URL;-><init>(Ljava/lang/String;)V
++
++    .line 63
++    invoke-virtual {v3}, Ljava/net/URL;->openConnection()Ljava/net/URLConnection;
++
++    move-result-object v1
++
++    check-cast v1, Ljava/net/HttpURLConnection;
++    :try_end_d1
++    .catchall {:try_start_5 .. :try_end_d1} :catchall_223
++
++    .line 64
++    const/16 v3, 0xfa0
++
++    :try_start_d3
++    invoke-virtual {v1, v3}, Ljava/net/HttpURLConnection;->setConnectTimeout(I)V
++
++    .line 65
++    invoke-virtual {v1, v3}, Ljava/net/HttpURLConnection;->setReadTimeout(I)V
++
++    .line 66
++    const-string v3, "GET"
++
++    invoke-virtual {v1, v3}, Ljava/net/HttpURLConnection;->setRequestMethod(Ljava/lang/String;)V
++
++    .line 67
++    const-string v3, "User-Agent"
++
++    const-string v4, "okhttp/4.12.0"
++
++    invoke-virtual {v1, v3, v4}, Ljava/net/HttpURLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
++
++    .line 68
++    invoke-virtual {v1}, Ljava/net/HttpURLConnection;->getResponseCode()I
++
++    move-result v3
++    :try_end_e9
++    .catchall {:try_start_d3 .. :try_end_e9} :catchall_221
++
++    const/16 v4, 0xc8
++
++    if-eq v3, v4, :cond_f4
++
++    .line 69
++    nop
++
++    .line 131
++    if-eqz v1, :cond_f3
++
++    .line 132
++    invoke-virtual {v1}, Ljava/net/HttpURLConnection;->disconnect()V
++
++    .line 69
++    :cond_f3
++    return-object v2
++
++    .line 71
++    :cond_f4
++    :try_start_f4
++    new-instance v3, Ljava/io/BufferedReader;
++
++    new-instance v4, Ljava/io/InputStreamReader;
++
++    invoke-virtual {v1}, Ljava/net/HttpURLConnection;->getInputStream()Ljava/io/InputStream;
++
++    move-result-object v6
++
++    sget-object v7, Ljava/nio/charset/StandardCharsets;->UTF_8:Ljava/nio/charset/Charset;
++
++    invoke-direct {v4, v6, v7}, Ljava/io/InputStreamReader;-><init>(Ljava/io/InputStream;Ljava/nio/charset/Charset;)V
++
++    invoke-direct {v3, v4}, Ljava/io/BufferedReader;-><init>(Ljava/io/Reader;)V
++
++    .line 72
++    new-instance v4, Ljava/lang/StringBuilder;
++
++    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
++
++    .line 74
++    :goto_109
++    invoke-virtual {v3}, Ljava/io/BufferedReader;->readLine()Ljava/lang/String;
++
++    move-result-object v6
++
++    if-eqz v6, :cond_113
++
++    .line 75
++    invoke-virtual {v4, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    goto :goto_109
++
++    .line 77
++    :cond_113
++    invoke-virtual {v3}, Ljava/io/BufferedReader;->close()V
++
++    .line 78
++    new-instance v3, Lorg/json/JSONObject;
++
++    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v4
++
++    invoke-direct {v3, v4}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
++
++    .line 79
++    const-string v4, "status"
++
++    const/4 v6, -0x1
++
++    invoke-virtual {v3, v4, v6}, Lorg/json/JSONObject;->optInt(Ljava/lang/String;I)I
++
++    move-result v4
++    :try_end_126
++    .catchall {:try_start_f4 .. :try_end_126} :catchall_221
++
++    if-eqz v4, :cond_12f
++
++    .line 80
++    nop
++
++    .line 131
++    if-eqz v1, :cond_12e
++
++    .line 132
++    invoke-virtual {v1}, Ljava/net/HttpURLConnection;->disconnect()V
++
++    .line 80
++    :cond_12e
++    return-object v2
++
++    .line 82
++    :cond_12f
++    :try_start_12f
++    const-string v4, "result"
++
++    invoke-virtual {v3, v4}, Lorg/json/JSONObject;->optJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
++
++    move-result-object v3
++    :try_end_135
++    .catchall {:try_start_12f .. :try_end_135} :catchall_221
++
++    .line 83
++    if-nez v3, :cond_13e
++
++    .line 84
++    nop
++
++    .line 131
++    if-eqz v1, :cond_13d
++
++    .line 132
++    invoke-virtual {v1}, Ljava/net/HttpURLConnection;->disconnect()V
++
++    .line 84
++    :cond_13d
++    return-object v2
++
++    .line 86
++    :cond_13e
++    :try_start_13e
++    const-string v4, "addressComponent"
++
++    invoke-virtual {v3, v4}, Lorg/json/JSONObject;->optJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
++
++    move-result-object v4
++
++    .line 87
++    new-instance v6, Landroid/location/Address;
++
++    invoke-direct {v6, v5}, Landroid/location/Address;-><init>(Ljava/util/Locale;)V
++
++    .line 88
++    invoke-virtual {v6, p0, p1}, Landroid/location/Address;->setLatitude(D)V
++
++    .line 89
++    invoke-virtual {v6, p2, p3}, Landroid/location/Address;->setLongitude(D)V
++    :try_end_14f
++    .catchall {:try_start_13e .. :try_end_14f} :catchall_221
++
++    .line 90
++    const-string p0, ""
++
++    if-eqz v4, :cond_19e
++
++    .line 91
++    :try_start_153
++    const-string p1, "country"
++
++    invoke-virtual {v4, p1, p0}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p1
++
++    .line 92
++    invoke-virtual {p1}, Ljava/lang/String;->isEmpty()Z
++
++    move-result p2
++
++    if-nez p2, :cond_162
++
++    invoke-virtual {v6, p1}, Landroid/location/Address;->setCountryName(Ljava/lang/String;)V
++
++    .line 93
++    :cond_162
++    const-string p1, "province"
++
++    invoke-virtual {v4, p1, p0}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p1
++
++    .line 94
++    invoke-virtual {p1}, Ljava/lang/String;->isEmpty()Z
++
++    move-result p2
++
++    if-nez p2, :cond_171
++
++    invoke-virtual {v6, p1}, Landroid/location/Address;->setAdminArea(Ljava/lang/String;)V
++
++    .line 95
++    :cond_171
++    const-string p1, "city"
++
++    invoke-virtual {v4, p1, p0}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p1
++
++    .line 96
++    invoke-virtual {p1}, Ljava/lang/String;->isEmpty()Z
++
++    move-result p2
++
++    if-nez p2, :cond_180
++
++    invoke-virtual {v6, p1}, Landroid/location/Address;->setLocality(Ljava/lang/String;)V
++
++    .line 97
++    :cond_180
++    const-string p1, "district"
++
++    invoke-virtual {v4, p1, p0}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p1
++
++    .line 98
++    invoke-virtual {p1}, Ljava/lang/String;->isEmpty()Z
++
++    move-result p2
++
++    if-nez p2, :cond_18f
++
++    invoke-virtual {v6, p1}, Landroid/location/Address;->setSubLocality(Ljava/lang/String;)V
++
++    .line 99
++    :cond_18f
++    const-string p1, "street"
++
++    invoke-virtual {v4, p1, p0}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p1
++
++    .line 100
++    invoke-virtual {p1}, Ljava/lang/String;->isEmpty()Z
++
++    move-result p2
++
++    if-nez p2, :cond_19e
++
++    invoke-virtual {v6, p1}, Landroid/location/Address;->setThoroughfare(Ljava/lang/String;)V
++
++    .line 102
++    :cond_19e
++    nop
++
++    .line 103
++    const-string p1, "formatted_address"
++
++    invoke-virtual {v3, p1, p0}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p1
++
++    .line 104
++    invoke-virtual {p1}, Ljava/lang/String;->isEmpty()Z
++
++    move-result p2
++
++    const/4 p3, 0x0
++
++    const/4 v4, 0x1
++
++    if-nez p2, :cond_1b2
++
++    .line 105
++    invoke-virtual {v6, p3, p1}, Landroid/location/Address;->setAddressLine(ILjava/lang/String;)V
++
++    move p1, v4
++
++    goto :goto_1b3
++
++    .line 104
++    :cond_1b2
++    move p1, p3
++
++    .line 107
++    :goto_1b3
++    const-string p2, "pois"
++
++    invoke-virtual {v3, p2}, Lorg/json/JSONObject;->optJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
++
++    move-result-object p2
++
++    .line 108
++    if-eqz p2, :cond_1e7
++
++    .line 109
++    invoke-virtual {p2}, Lorg/json/JSONArray;->length()I
++
++    move-result v3
++
++    const/16 v5, 0xa
++
++    invoke-static {p4, v5}, Ljava/lang/Math;->max(II)I
++
++    move-result p4
++
++    invoke-static {v3, p4}, Ljava/lang/Math;->min(II)I
++
++    move-result p4
++
++    .line 110
++    nop
++
++    :goto_1ca
++    if-ge p3, p4, :cond_1e7
++
++    .line 111
++    invoke-virtual {p2, p3}, Lorg/json/JSONArray;->optJSONObject(I)Lorg/json/JSONObject;
++
++    move-result-object v3
++
++    .line 112
++    if-eqz v3, :cond_1e4
++
++    .line 113
++    const-string v5, "name"
++
++    invoke-virtual {v3, v5, p0}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v3
++
++    .line 114
++    invoke-virtual {v3}, Ljava/lang/String;->isEmpty()Z
++
++    move-result v5
++
++    if-nez v5, :cond_1e4
++
++    .line 115
++    add-int/lit8 v5, p1, 0x1
++
++    invoke-virtual {v6, p1, v3}, Landroid/location/Address;->setAddressLine(ILjava/lang/String;)V
++
++    move p1, v5
++
++    .line 110
++    :cond_1e4
++    add-int/lit8 p3, p3, 0x1
++
++    goto :goto_1ca
++
++    .line 120
++    :cond_1e7
++    if-nez p1, :cond_1fc
++
++    invoke-virtual {v6}, Landroid/location/Address;->getAdminArea()Ljava/lang/String;
++
++    move-result-object p0
++
++    if-nez p0, :cond_1fc
++
++    invoke-virtual {v6}, Landroid/location/Address;->getLocality()Ljava/lang/String;
++
++    move-result-object p0
++    :try_end_1f3
++    .catchall {:try_start_153 .. :try_end_1f3} :catchall_221
++
++    if-nez p0, :cond_1fc
++
++    .line 121
++    nop
++
++    .line 131
++    if-eqz v1, :cond_1fb
++
++    .line 132
++    invoke-virtual {v1}, Ljava/net/HttpURLConnection;->disconnect()V
++
++    .line 121
++    :cond_1fb
++    return-object v2
++
++    .line 123
++    :cond_1fc
++    :try_start_1fc
++    new-instance p0, Ljava/util/ArrayList;
++
++    invoke-direct {p0, v4}, Ljava/util/ArrayList;-><init>(I)V
++
++    .line 124
++    invoke-interface {p0, v6}, Ljava/util/List;->add(Ljava/lang/Object;)Z
++
++    .line 125
++    new-instance p2, Ljava/lang/StringBuilder;
++
++    invoke-direct {p2}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string p3, "Baidu reverse geocoder success, lines="
++
++    invoke-virtual {p2, p3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object p2
++
++    invoke-virtual {p2, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    move-result-object p1
++
++    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object p1
++
++    invoke-static {v0, p1}, Lcom/android/camera/log/LogK;->i(Ljava/lang/String;Ljava/lang/String;)V
++    :try_end_21a
++    .catchall {:try_start_1fc .. :try_end_21a} :catchall_221
++
++    .line 126
++    nop
++
++    .line 131
++    if-eqz v1, :cond_220
++
++    .line 132
++    invoke-virtual {v1}, Ljava/net/HttpURLConnection;->disconnect()V
++
++    .line 126
++    :cond_220
++    return-object p0
++
++    .line 127
++    :catchall_221
++    move-exception p0
++
++    goto :goto_225
++
++    :catchall_223
++    move-exception p0
++
++    move-object v1, v2
++
++    .line 128
++    :goto_225
++    :try_start_225
++    invoke-virtual {p0}, Ljava/lang/Throwable;->getMessage()Ljava/lang/String;
++
++    move-result-object p0
++
++    new-instance p1, Ljava/lang/StringBuilder;
++
++    invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string p2, "Baidu reverse geocoder failed: "
++
++    invoke-virtual {p1, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object p1
++
++    invoke-virtual {p1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object p0
++
++    invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object p0
++
++    invoke-static {v0, p0}, Lcom/android/camera/log/LogK;->w(Ljava/lang/String;Ljava/lang/String;)V
++    :try_end_23f
++    .catchall {:try_start_225 .. :try_end_23f} :catchall_246
++
++    .line 129
++    nop
++
++    .line 131
++    if-eqz v1, :cond_245
++
++    .line 132
++    invoke-virtual {v1}, Ljava/net/HttpURLConnection;->disconnect()V
++
++    .line 129
++    :cond_245
++    return-object v2
++
++    .line 131
++    :catchall_246
++    move-exception p0
++
++    if-eqz v1, :cond_24c
++
++    .line 132
++    invoke-virtual {v1}, Ljava/net/HttpURLConnection;->disconnect()V
++
++    .line 134
++    :cond_24c
++    throw p0
++.end method
++
++.method private static dec(Ljava/lang/String;)Ljava/lang/String;
++    .registers 3
++
++    .line 22
++    invoke-virtual {p0}, Ljava/lang/String;->toCharArray()[C
++
++    move-result-object p0
++
++    .line 23
++    const/4 v0, 0x0
++
++    :goto_5
++    array-length v1, p0
++
++    if-ge v0, v1, :cond_12
++
++    .line 24
++    aget-char v1, p0, v0
++
++    xor-int/lit16 v1, v1, 0x2b1f
++
++    int-to-char v1, v1
++
++    aput-char v1, p0, v0
++
++    .line 23
++    add-int/lit8 v0, v0, 0x1
++
++    goto :goto_5
++
++    .line 26
++    :cond_12
++    new-instance v0, Ljava/lang/String;
++
++    invoke-direct {v0, p0}, Ljava/lang/String;-><init>([C)V
++
++    return-object v0
++.end method
++
++.method private static md5Hex(Ljava/lang/String;)Ljava/lang/String;
++    .registers 6
++    .annotation system Ldalvik/annotation/Throws;
++        value = {
++            Ljava/lang/Exception;
++        }
++    .end annotation
++
++    .line 30
++    const-string v0, "MD5"
++
++    invoke-static {v0}, Ljava/security/MessageDigest;->getInstance(Ljava/lang/String;)Ljava/security/MessageDigest;
++
++    move-result-object v0
++
++    .line 31
++    sget-object v1, Ljava/nio/charset/StandardCharsets;->UTF_8:Ljava/nio/charset/Charset;
++
++    invoke-virtual {p0, v1}, Ljava/lang/String;->getBytes(Ljava/nio/charset/Charset;)[B
++
++    move-result-object p0
++
++    invoke-virtual {v0, p0}, Ljava/security/MessageDigest;->digest([B)[B
++
++    move-result-object p0
++
++    .line 32
++    new-instance v0, Ljava/lang/StringBuilder;
++
++    array-length v1, p0
++
++    mul-int/lit8 v1, v1, 0x2
++
++    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(I)V
++
++    .line 33
++    array-length v1, p0
++
++    const/4 v2, 0x0
++
++    :goto_1a
++    if-ge v2, v1, :cond_33
++
++    aget-byte v3, p0, v2
++
++    .line 34
++    and-int/lit16 v3, v3, 0xff
++
++    .line 35
++    const/16 v4, 0x10
++
++    if-ge v3, v4, :cond_29
++
++    .line 36
++    const/16 v4, 0x30
++
++    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
++
++    .line 38
++    :cond_29
++    invoke-static {v3}, Ljava/lang/Integer;->toHexString(I)Ljava/lang/String;
++
++    move-result-object v3
++
++    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    .line 33
++    add-int/lit8 v2, v2, 0x1
++
++    goto :goto_1a
++
++    .line 40
++    :cond_33
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object p0
++
++    return-object p0
++.end method
+diff --git a/smali/I/e.smali b/smali/I/e.smali
+index 01cd1a7..cb8ef6e 100644
+--- a/smali/I/e.smali
++++ b/smali/I/e.smali
+@@ -136,10 +136,33 @@
+ 
+     const/16 v5, 0xa
+ 
++    invoke-static/range {v1 .. v5}, LG2/g;->a(DDI)Ljava/util/List;
++
++    move-result-object v1
++
++    if-eqz v1, :china_geocoder_fallback
++
++    invoke-interface {v1}, Ljava/util/List;->isEmpty()Z
++
++    move-result v2
++
++    if-eqz v2, :china_geocoder_done
++
++    :china_geocoder_fallback
++    invoke-virtual {p1}, Landroid/location/Location;->getLatitude()D
++
++    move-result-wide v1
++
++    invoke-virtual {p1}, Landroid/location/Location;->getLongitude()D
++
++    move-result-wide v3
++
+     invoke-virtual/range {v0 .. v5}, Landroid/location/Geocoder;->getFromLocation(DDI)Ljava/util/List;
+ 
+     move-result-object v1
+ 
++    :china_geocoder_done
++
+     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+ 
+     move-result-wide v2
