@@ -1,0 +1,22 @@
+From 6ef1771aabeb88883eea4f12d82d492d3b22e9e9 Mon Sep 17 00:00:00 2001
+From: CN MrLin <cnmrlin@users.noreply.github.com>
+Date: Fri, 11 Dec 2026 03:24:15 +0800
+Subject: [PATCH] Stop setting NAL length-prefixed encoder output
+
+---
+ smali_classes4/G9/g.smali | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/smali_classes4/G9/g.smali b/smali_classes4/G9/g.smali
+index c22d285..dee82fa 100644
+--- a/smali_classes4/G9/g.smali
++++ b/smali_classes4/G9/g.smali
+@@ -741,7 +741,7 @@
+ 
+     iget-boolean v3, v0, LG9/p;->x:Z
+ 
+-    if-eqz v3, :cond_15
++    goto :cond_15
+ 
+     iget v3, v0, LG9/p;->l:I
+ 

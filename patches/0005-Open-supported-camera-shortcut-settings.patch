@@ -1,0 +1,74 @@
+From dae072bdabfbe1fbd6a26a4766456947b25d5df5 Mon Sep 17 00:00:00 2001
+From: CN MrLin <cnmrlin@users.noreply.github.com>
+Date: Fri, 11 Dec 2026 03:24:15 +0800
+Subject: [PATCH] Open supported camera shortcut settings
+
+---
+ .../CameraCapturePreferenceFragment.smali     | 41 ++++++-------------
+ 1 file changed, 13 insertions(+), 28 deletions(-)
+
+diff --git a/smali/com/android/camera/fragment/settings/CameraCapturePreferenceFragment.smali b/smali/com/android/camera/fragment/settings/CameraCapturePreferenceFragment.smali
+index a9d47f9..2511838 100644
+--- a/smali/com/android/camera/fragment/settings/CameraCapturePreferenceFragment.smali
++++ b/smali/com/android/camera/fragment/settings/CameraCapturePreferenceFragment.smali
+@@ -376,47 +376,32 @@
+     return v2
+ 
+     :cond_9
+-    iput-boolean v2, p0, Lcom/android/camera/fragment/settings/BasePreferenceFragment;->W:Z
+-
+     new-instance p1, Landroid/content/Intent;
+ 
+-    invoke-direct {p1}, Landroid/content/Intent;-><init>()V
+-
+-    const-string v0, "android.intent.action.MAIN"
+-
+-    invoke-virtual {p1, v0}, Landroid/content/Intent;->setAction(Ljava/lang/String;)Landroid/content/Intent;
+-
+-    const-string v0, "com.android.settings"
+-
+-    const-string v1, "com.android.settings.SubSettings"
+-
+-    invoke-virtual {p1, v0, v1}, Landroid/content/Intent;->setClassName(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+-
+-    const-string v0, ":settings:show_fragment"
++    const-string v0, "android.settings.action.DOUBLE_TAP_POWER_SETTINGS"
+ 
+-    const-string v1, "com.android.settings.AodAndLockScreenSettings"
++    invoke-direct {p1, v0}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
+ 
+-    invoke-virtual {p1, v0, v1}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
++    invoke-virtual {p0}, Landroidx/fragment/app/Fragment;->requireContext()Landroid/content/Context;
+ 
+-    const-string v0, ":settings:fragment_args_key"
+-
+-    const-string v1, "volume_down_launch_camera_or_take_photo"
++    move-result-object v0
+ 
+-    invoke-virtual {p1, v0, v1}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
++    invoke-virtual {v0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+ 
+-    const-string v0, ":android:no_headers"
++    move-result-object v0
+ 
+-    invoke-virtual {p1, v0, v2}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Z)Landroid/content/Intent;
++    invoke-virtual {p1, v0}, Landroid/content/Intent;->resolveActivity(Landroid/content/pm/PackageManager;)Landroid/content/ComponentName;
+ 
+-    const v0, 0x7f140e2d
++    move-result-object v0
+ 
+-    invoke-virtual {p0, v0}, Landroidx/fragment/app/Fragment;->getString(I)Ljava/lang/String;
++    if-nez v0, :quick_shot_settings_available
+ 
+-    move-result-object v0
++    const-string v0, "android.settings.SETTINGS"
+ 
+-    const-string v1, ":settings:show_fragment_title"
++    invoke-virtual {p1, v0}, Landroid/content/Intent;->setAction(Ljava/lang/String;)Landroid/content/Intent;
+ 
+-    invoke-virtual {p1, v1, v0}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
++    :quick_shot_settings_available
++    iput-boolean v2, p0, Lcom/android/camera/fragment/settings/BasePreferenceFragment;->W:Z
+ 
+     invoke-virtual {p0, p1}, Landroidx/fragment/app/Fragment;->startActivity(Landroid/content/Intent;)V
+ 

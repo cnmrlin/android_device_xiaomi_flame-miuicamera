@@ -1,0 +1,22 @@
+From 23a3c377575c926e3e27afe0bbaed7594dc68b38 Mon Sep 17 00:00:00 2001
+From: CN MrLin <cnmrlin@users.noreply.github.com>
+Date: Fri, 11 Dec 2026 03:24:15 +0800
+Subject: [PATCH] Assume global camera build
+
+---
+ smali_classes3/W5/e.smali | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/smali_classes3/W5/e.smali b/smali_classes3/W5/e.smali
+index 82c7088..c08c604 100644
+--- a/smali_classes3/W5/e.smali
++++ b/smali_classes3/W5/e.smali
+@@ -227,7 +227,7 @@
+ 
+     invoke-virtual {v0, v3}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+ 
+-    move-result v0
++    const/4 v0, 0x1
+ 
+     sput-boolean v0, LW5/e;->l:Z
+ 

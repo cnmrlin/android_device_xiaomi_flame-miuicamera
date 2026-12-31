@@ -1,0 +1,33 @@
+From a8bd0dcc6072ea72323f93455a9491670009851a Mon Sep 17 00:00:00 2001
+From: CN MrLin <cnmrlin@users.noreply.github.com>
+Date: Fri, 11 Dec 2026 03:24:15 +0800
+Subject: [PATCH] Guard missing CloudSettings provider in HalCloudDataManager
+
+---
+ smali/Z0/b$b.smali | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/smali/Z0/b$b.smali b/smali/Z0/b$b.smali
+index 74663da..cc95f07 100644
+--- a/smali/Z0/b$b.smali
++++ b/smali/Z0/b$b.smali
+@@ -130,7 +130,19 @@
+ 
+     const/4 v3, 0x1
+ 
++    :try_start_cloud_observer
+     invoke-virtual {v0, p1, v3, v1}, Landroid/content/ContentResolver;->registerContentObserver(Landroid/net/Uri;ZLandroid/database/ContentObserver;)V
++    :try_end_cloud_observer
++    .catch Ljava/lang/Exception; {:try_start_cloud_observer .. :try_end_cloud_observer} :catch_cloud_observer
++
++    goto :goto_0
++
++    :catch_cloud_observer
++    move-exception v0
++
++    const-string v1, "HalCloudDataManager"
++
++    invoke-static {v1, v0}, Lcom/android/camera/log/Log;->w(Ljava/lang/String;Ljava/lang/Throwable;)V
+ 
+     goto :goto_0
+ 

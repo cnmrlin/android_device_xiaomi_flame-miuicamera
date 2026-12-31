@@ -1,0 +1,76 @@
+From 5a5a1259acfa95814cda3a2fdc40142803ac4531 Mon Sep 17 00:00:00 2001
+From: CN MrLin <cnmrlin@users.noreply.github.com>
+Date: Fri, 11 Dec 2026 03:24:15 +0800
+Subject: [PATCH] Use an available gallery for media review
+
+---
+ smali/B/n2.smali                              |  6 +++-
+ .../android/camera/compat/GalleryIntent.smali | 35 +++++++++++++++++++
+ 2 files changed, 40 insertions(+), 1 deletion(-)
+ create mode 100644 smali_classes7/com/android/camera/compat/GalleryIntent.smali
+
+diff --git a/smali/B/n2.smali b/smali/B/n2.smali
+index 5c40a15..c993ad2 100644
+--- a/smali/B/n2.smali
++++ b/smali/B/n2.smali
+@@ -71,7 +71,9 @@
+ .end method
+ 
+ .method public static a(Lcom/android/camera/Camera;LB/g3;Landroid/net/Uri;Landroid/graphics/Rect;F)Landroid/content/Intent;
+-    .locals 8
++    .locals 9
++
++    move-object v8, p0
+ 
+     sget-boolean v0, LW5/d;->h:Z
+ 
+@@ -608,6 +610,8 @@
+     invoke-virtual {v1, p0, v3}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Z)Landroid/content/Intent;
+ 
+     :cond_12
++    invoke-static {v8, v1}, Lcom/android/camera/compat/GalleryIntent;->prepare(Landroid/content/Context;Landroid/content/Intent;)V
++
+     return-object v1
+ .end method
+ 
+diff --git a/smali_classes7/com/android/camera/compat/GalleryIntent.smali b/smali_classes7/com/android/camera/compat/GalleryIntent.smali
+new file mode 100644
+index 0000000..3fee041
+--- /dev/null
++++ b/smali_classes7/com/android/camera/compat/GalleryIntent.smali
+@@ -0,0 +1,35 @@
++.class public final Lcom/android/camera/compat/GalleryIntent;
++.super Ljava/lang/Object;
++.source "SourceFile"
++
++.method public static prepare(Landroid/content/Context;Landroid/content/Intent;)V
++    .locals 3
++
++    invoke-virtual {p0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
++    move-result-object v0
++
++    const/4 v1, 0x0
++    invoke-virtual {v0, p1, v1}, Landroid/content/pm/PackageManager;->resolveActivity(Landroid/content/Intent;I)Landroid/content/pm/ResolveInfo;
++    move-result-object v2
++    if-nez v2, :grant_read
++
++    invoke-virtual {p1, v1}, Landroid/content/Intent;->setPackage(Ljava/lang/String;)Landroid/content/Intent;
++    invoke-virtual {v0, p1, v1}, Landroid/content/pm/PackageManager;->resolveActivity(Landroid/content/Intent;I)Landroid/content/pm/ResolveInfo;
++    move-result-object v2
++    if-nez v2, :grant_read
++
++    const-string v0, "android.intent.action.VIEW"
++    invoke-virtual {p1, v0}, Landroid/content/Intent;->setAction(Ljava/lang/String;)Landroid/content/Intent;
++    invoke-virtual {p1}, Landroid/content/Intent;->getData()Landroid/net/Uri;
++    move-result-object v0
++    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++    move-result-object v1
++    invoke-virtual {v1, v0}, Landroid/content/ContentResolver;->getType(Landroid/net/Uri;)Ljava/lang/String;
++    move-result-object v1
++    invoke-virtual {p1, v0, v1}, Landroid/content/Intent;->setDataAndType(Landroid/net/Uri;Ljava/lang/String;)Landroid/content/Intent;
++
++    :grant_read
++    const/4 v0, 0x1
++    invoke-virtual {p1, v0}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
++    return-void
++.end method

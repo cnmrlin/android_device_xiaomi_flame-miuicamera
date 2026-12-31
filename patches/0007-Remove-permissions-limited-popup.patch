@@ -1,0 +1,17 @@
+From: CN MrLin <cnmrlin@users.noreply.github.com>
+Subject: [PATCH] Remove permissions limited popup
+
+diff --git a/smali/com/android/camera/ActivityBase$c.smali b/smali/com/android/camera/ActivityBase$c.smali
+--- a/smali/com/android/camera/ActivityBase$c.smali
++++ b/smali/com/android/camera/ActivityBase$c.smali
+@@ -79,10 +79,6 @@
+     goto/16 :goto_1
+ 
+     :pswitch_1
+-    const p1, 0x7f140bc3
+-
+-    invoke-static {p0, p1, v1}, LB/l3;->b(Landroid/content/Context;IZ)V
+-
+     return-void
+ 
+     :pswitch_2
