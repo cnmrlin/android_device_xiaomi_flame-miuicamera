@@ -1,0 +1,20 @@
+# Same-process HAL files and camera algorithm libraries
+/vendor/dsp/cdsp/fastrpc_shell_3                                        u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor|odm|vendor/odm)/lib(64)?/com\.xiaomi\.plugin\..*\.so u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor|odm|vendor/odm)/lib(64)?/libMiVideoFilter\.so    u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor|odm|vendor/odm)/lib(64)?/libSNPE\.so             u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor|odm|vendor/odm)/lib(64)?/libSnpe.*\.so           u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor|odm|vendor/odm)/lib(64)?/libTrueSight\.so        u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor|odm|vendor/odm)/lib(64)?/libanc_.*\.so           u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor|odm|vendor/odm)/lib(64)?/libc\+\+_shared\.so     u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor|odm|vendor/odm)/lib(64)?/libcom\.xiaomi\.pluginutils\.so u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor|odm|vendor/odm)/lib(64)?/libhdr10plus\.so        u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor|odm|vendor/odm)/lib(64)?/libhdr_tm\.so           u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor|odm|vendor/odm)/lib(64)?/libmialgo_.*\.so        u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor|odm|vendor/odm)/lib(64)?/libmialgoengine\.so     u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor|odm|vendor/odm)/lib(64)?/libmialgoengine2\.so    u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor|odm|vendor/odm)/lib(64)?/libutils-mialgo\.so     u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor|odm|vendor/odm)/lib(64)?/libmorpho_.*\.so        u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor|odm|vendor/odm)/lib(64)?/libmpbase\.so           u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor|odm|vendor/odm)/lib(64)?/libsnpe_.*\.so          u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor|odm|vendor/odm)/lib(64)?/libtinyxml2_1\.so       u:object_r:same_process_hal_file:s0

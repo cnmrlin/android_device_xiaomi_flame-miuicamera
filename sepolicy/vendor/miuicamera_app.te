@@ -1,0 +1,20 @@
+binder_use(miuicamera_app)
+binder_call(miuicamera_app, hal_camera_default)
+
+hal_client_domain(miuicamera_app, vendor_hal_dspmanager)
+hal_client_domain(miuicamera_app, vendor_hal_qspmhal)
+
+allow miuicamera_app adsprpcd_file:dir { getattr open read search watch };
+allow miuicamera_app proc_pressure_cpu:file r_file_perms;
+allow miuicamera_app proc_pressure_io:file r_file_perms;
+allow miuicamera_app proc_pressure_mem:file r_file_perms;
+allow miuicamera_app vendor_camera_data_file:dir { append map r_dir_perms write };
+allow miuicamera_app vendor_camera_data_file:file { getattr open read };
+allow miuicamera_app vendor_file:dir watch;
+
+# Properties
+get_prop(miuicamera_app, qemu_hw_prop)
+get_prop(miuicamera_app, vendor_audio_prop)
+get_prop(miuicamera_app, vendor_camera_prop)
+get_prop(miuicamera_app, vendor_camera_sensor_prop)
+get_prop(miuicamera_app, vendor_display_prop)
