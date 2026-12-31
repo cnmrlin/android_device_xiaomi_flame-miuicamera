@@ -1,0 +1,174 @@
+diff --git a/smali_classes3/com/xiaomi/scanner/text/result/TextResultActivity$1.smali b/smali_classes3/com/xiaomi/scanner/text/result/TextResultActivity$1.smali
+index 99ef630..8617c8c 100644
+--- a/smali_classes3/com/xiaomi/scanner/text/result/TextResultActivity$1.smali
++++ b/smali_classes3/com/xiaomi/scanner/text/result/TextResultActivity$1.smali
+@@ -76,15 +76,13 @@
+     .line 204
+     iget-object v0, p0, Lcom/xiaomi/scanner/text/result/TextResultActivity$1;->this$0:Lcom/xiaomi/scanner/text/result/TextResultActivity;
+ 
+-    invoke-static {v0}, Lcom/xiaomi/scanner/text/result/TextResultActivity;->access$000(Lcom/xiaomi/scanner/text/result/TextResultActivity;)Lmiui/util/HapticFeedbackUtil;
++    invoke-static {v0}, Lcom/xiaomi/scanner/text/result/TextResultActivity;->access$000(Lcom/xiaomi/scanner/text/result/TextResultActivity;)Landroid/view/View;
+ 
+     move-result-object v0
+ 
+-    const-string v1, "tap_light"
++    const/4 v1, 0x4
+ 
+-    const/4 v2, 0x0
+-
+-    invoke-virtual {v0, v1, v2, v2}, Lmiui/util/HapticFeedbackUtil;->performHapticFeedback(Ljava/lang/String;ZI)Z
++    invoke-virtual {v0, v1}, Landroid/view/View;->performHapticFeedback(I)Z
+ 
+     .line 205
+     iget-object v0, p0, Lcom/xiaomi/scanner/text/result/TextResultActivity$1;->this$0:Lcom/xiaomi/scanner/text/result/TextResultActivity;
+diff --git a/smali_classes3/com/xiaomi/scanner/text/result/TextResultActivity.smali b/smali_classes3/com/xiaomi/scanner/text/result/TextResultActivity.smali
+index 775da1e..624d21e 100644
+--- a/smali_classes3/com/xiaomi/scanner/text/result/TextResultActivity.smali
++++ b/smali_classes3/com/xiaomi/scanner/text/result/TextResultActivity.smali
+@@ -15,7 +15,7 @@
+ 
+ 
+ # instance fields
+-.field private hapticFeedbackUtil:Lmiui/util/HapticFeedbackUtil;
++.field private hapticFeedbackUtil:Landroid/view/View;
+ 
+ .field private mDragSelectTouchListener:Lcom/xiaomi/scanner/ui/recyclerview/DragSelectTouchListener;
+ 
+@@ -86,11 +86,11 @@
+     return-void
+ .end method
+ 
+-.method static synthetic access$000(Lcom/xiaomi/scanner/text/result/TextResultActivity;)Lmiui/util/HapticFeedbackUtil;
++.method static synthetic access$000(Lcom/xiaomi/scanner/text/result/TextResultActivity;)Landroid/view/View;
+     .locals 0
+ 
+     .line 50
+-    iget-object p0, p0, Lcom/xiaomi/scanner/text/result/TextResultActivity;->hapticFeedbackUtil:Lmiui/util/HapticFeedbackUtil;
++    iget-object p0, p0, Lcom/xiaomi/scanner/text/result/TextResultActivity;->hapticFeedbackUtil:Landroid/view/View;
+ 
+     return-object p0
+ .end method
+@@ -240,13 +240,15 @@
+     .locals 2
+ 
+     .line 198
+-    new-instance v0, Lmiui/util/HapticFeedbackUtil;
++    invoke-virtual {p0}, Landroid/app/Activity;->getWindow()Landroid/view/Window;
+ 
+-    const/4 v1, 0x0
++    move-result-object v0
+ 
+-    invoke-direct {v0, p0, v1}, Lmiui/util/HapticFeedbackUtil;-><init>(Landroid/content/Context;Z)V
++    invoke-virtual {v0}, Landroid/view/Window;->getDecorView()Landroid/view/View;
+ 
+-    iput-object v0, p0, Lcom/xiaomi/scanner/text/result/TextResultActivity;->hapticFeedbackUtil:Lmiui/util/HapticFeedbackUtil;
++    move-result-object v0
++
++    iput-object v0, p0, Lcom/xiaomi/scanner/text/result/TextResultActivity;->hapticFeedbackUtil:Landroid/view/View;
+ 
+     .line 199
+     new-instance v0, Lcom/xiaomi/scanner/ui/recyclerview/DragSelectTouchListener;
+@@ -2013,9 +2015,9 @@
+     invoke-super {p0}, Lcom/miss/lib_base/base/ui/BaseVmVbActivity;->onDestroy()V
+ 
+     .line 471
+-    iget-object v0, p0, Lcom/xiaomi/scanner/text/result/TextResultActivity;->hapticFeedbackUtil:Lmiui/util/HapticFeedbackUtil;
++    const/4 v0, 0x0
+ 
+-    invoke-virtual {v0}, Lmiui/util/HapticFeedbackUtil;->release()V
++    iput-object v0, p0, Lcom/xiaomi/scanner/text/result/TextResultActivity;->hapticFeedbackUtil:Landroid/view/View;
+ 
+     .line 473
+     iget-object v0, p0, Lcom/xiaomi/scanner/text/result/TextResultActivity;->mDragSelectTouchListener:Lcom/xiaomi/scanner/ui/recyclerview/DragSelectTouchListener;
+diff --git a/smali_classes3/com/xiaomi/scanner/ui/recyclerview/NewBottomModuleRecycleView$3.smali b/smali_classes3/com/xiaomi/scanner/ui/recyclerview/NewBottomModuleRecycleView$3.smali
+index baf37ae..f646fb2 100644
+--- a/smali_classes3/com/xiaomi/scanner/ui/recyclerview/NewBottomModuleRecycleView$3.smali
++++ b/smali_classes3/com/xiaomi/scanner/ui/recyclerview/NewBottomModuleRecycleView$3.smali
+@@ -54,13 +54,13 @@
+     .line 178
+     iget-object v2, p0, Lcom/xiaomi/scanner/ui/recyclerview/NewBottomModuleRecycleView$3;->this$0:Lcom/xiaomi/scanner/ui/recyclerview/NewBottomModuleRecycleView;
+ 
+-    invoke-static {v2}, Lcom/xiaomi/scanner/ui/recyclerview/NewBottomModuleRecycleView;->access$500(Lcom/xiaomi/scanner/ui/recyclerview/NewBottomModuleRecycleView;)Lmiui/util/HapticFeedbackUtil;
++    invoke-static {v2}, Lcom/xiaomi/scanner/ui/recyclerview/NewBottomModuleRecycleView;->access$500(Lcom/xiaomi/scanner/ui/recyclerview/NewBottomModuleRecycleView;)Landroid/view/View;
+ 
+     move-result-object v2
+ 
+-    const-string v3, "tap_light"
++    const/4 v3, 0x4
+ 
+-    invoke-virtual {v2, v3, v1, v1}, Lmiui/util/HapticFeedbackUtil;->performHapticFeedback(Ljava/lang/String;ZI)Z
++    invoke-virtual {v2, v3}, Landroid/view/View;->performHapticFeedback(I)Z
+ 
+     :cond_0
+     if-nez p2, :cond_6
+diff --git a/smali_classes3/com/xiaomi/scanner/ui/recyclerview/NewBottomModuleRecycleView.smali b/smali_classes3/com/xiaomi/scanner/ui/recyclerview/NewBottomModuleRecycleView.smali
+index 643ccba..3d48008 100644
+--- a/smali_classes3/com/xiaomi/scanner/ui/recyclerview/NewBottomModuleRecycleView.smali
++++ b/smali_classes3/com/xiaomi/scanner/ui/recyclerview/NewBottomModuleRecycleView.smali
+@@ -43,7 +43,7 @@
+ 
+ .field private firstVisiblePos:I
+ 
+-.field private hapticFeedbackUtil:Lmiui/util/HapticFeedbackUtil;
++.field private hapticFeedbackUtil:Landroid/view/View;
+ 
+ .field private isTouch:Z
+ 
+@@ -292,11 +292,11 @@
+     return-void
+ .end method
+ 
+-.method static synthetic access$500(Lcom/xiaomi/scanner/ui/recyclerview/NewBottomModuleRecycleView;)Lmiui/util/HapticFeedbackUtil;
++.method static synthetic access$500(Lcom/xiaomi/scanner/ui/recyclerview/NewBottomModuleRecycleView;)Landroid/view/View;
+     .locals 0
+ 
+     .line 44
+-    iget-object p0, p0, Lcom/xiaomi/scanner/ui/recyclerview/NewBottomModuleRecycleView;->hapticFeedbackUtil:Lmiui/util/HapticFeedbackUtil;
++    iget-object p0, p0, Lcom/xiaomi/scanner/ui/recyclerview/NewBottomModuleRecycleView;->hapticFeedbackUtil:Landroid/view/View;
+ 
+     return-object p0
+ .end method
+@@ -341,21 +341,11 @@
+     .locals 4
+ 
+     .line 134
+-    new-instance v0, Lmiui/util/HapticFeedbackUtil;
++    move-object v0, p0
+ 
+-    invoke-virtual {p0}, Lcom/xiaomi/scanner/ui/recyclerview/NewBottomModuleRecycleView;->getContext()Landroid/content/Context;
+-
+-    move-result-object v1
+-
+-    invoke-virtual {v1}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
+-
+-    move-result-object v1
+-
+-    const/4 v2, 0x0
+-
+-    invoke-direct {v0, v1, v2}, Lmiui/util/HapticFeedbackUtil;-><init>(Landroid/content/Context;Z)V
+-
+-    iput-object v0, p0, Lcom/xiaomi/scanner/ui/recyclerview/NewBottomModuleRecycleView;->hapticFeedbackUtil:Lmiui/util/HapticFeedbackUtil;
++    iput-object v0, p0, Lcom/xiaomi/scanner/ui/recyclerview/NewBottomModuleRecycleView;->hapticFeedbackUtil:Landroid/view/View;
++
++    const/4 v2, 0x0
+ 
+     .line 135
+     new-instance v0, Ljava/util/ArrayList;
+@@ -1540,15 +1530,10 @@
+ .method public release()V
+     .locals 1
+ 
+-    .line 432
+-    iget-object v0, p0, Lcom/xiaomi/scanner/ui/recyclerview/NewBottomModuleRecycleView;->hapticFeedbackUtil:Lmiui/util/HapticFeedbackUtil;
+-
+-    if-eqz v0, :cond_0
++    const/4 v0, 0x0
+ 
+-    .line 433
+-    invoke-virtual {v0}, Lmiui/util/HapticFeedbackUtil;->release()V
++    iput-object v0, p0, Lcom/xiaomi/scanner/ui/recyclerview/NewBottomModuleRecycleView;->hapticFeedbackUtil:Landroid/view/View;
+ 
+-    :cond_0
+     return-void
+ .end method
+ 

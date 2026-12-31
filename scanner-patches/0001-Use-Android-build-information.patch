@@ -1,0 +1,13 @@
+diff --git a/smali_classes2/miui/os/Build.smali b/smali_classes2/miui/os/Build.smali
+new file mode 100644
+--- /dev/null
++++ b/smali_classes2/miui/os/Build.smali
+@@ -0,0 +1,8 @@
++.class public Lmiui/os/Build;
++.super Landroid/os/Build;
++
++.field public static final IS_ALPHA_BUILD:Z = false
++.field public static final IS_DEVELOPMENT_VERSION:Z = false
++.field public static final IS_INTERNATIONAL_BUILD:Z = true
++.field public static final IS_MIPAD:Z = false
++.field public static final IS_STABLE_VERSION:Z = true

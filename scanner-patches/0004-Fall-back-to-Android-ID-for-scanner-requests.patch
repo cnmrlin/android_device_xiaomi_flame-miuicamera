@@ -1,0 +1,48 @@
+diff --git a/smali_classes3/com/xiaomi/scanner/util/BuildHelper.smali b/smali_classes3/com/xiaomi/scanner/util/BuildHelper.smali
+index d9012c5..fefafc4 100644
+--- a/smali_classes3/com/xiaomi/scanner/util/BuildHelper.smali
++++ b/smali_classes3/com/xiaomi/scanner/util/BuildHelper.smali
+@@ -626,7 +626,9 @@
+ .end method
+ 
+ .method public static getOAIDId(Landroid/content/Context;)Ljava/lang/String;
+-    .locals 7
++    .locals 8
++
++    move-object v7, p0
+ 
+     const/4 v0, 0x0
+ 
+@@ -718,6 +720,32 @@
+     :goto_0
+     sget-object p0, Lcom/xiaomi/scanner/util/BuildHelper;->sOAID:Ljava/lang/String;
+ 
++    invoke-static {p0}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
++
++    move-result v0
++
++    if-eqz v0, :return_id
++
++    if-eqz v7, :return_id
++
++    invoke-virtual {v7}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object v0
++
++    const-string v1, "android_id"
++
++    invoke-static {v0, v1}, Landroid/provider/Settings$Secure;->getString(Landroid/content/ContentResolver;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p0
++
++    if-nez p0, :cache_id
++
++    const-string p0, ""
++
++    :cache_id
++    sput-object p0, Lcom/xiaomi/scanner/util/BuildHelper;->sOAID:Ljava/lang/String;
++
++    :return_id
+     return-object p0
+ .end method
+ 
